@@ -1,13 +1,19 @@
-import { useMemo } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   getChitGroups, getMembers, getContributions, getAuctions
 } from "@/lib/store";
 import {
+  exportGroupsCSV, exportMembersCSV, exportContributionsCSV, exportAuctionsCSV,
+  exportAllDataJSON, importDataFromJSON
+} from "@/lib/export";
+import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend
 } from "recharts";
-import { TrendingUp, IndianRupee, Users, Wallet, Trophy } from "lucide-react";
+import { TrendingUp, IndianRupee, Users, Wallet, Trophy, Download, Upload, FileSpreadsheet, Database } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
@@ -18,10 +24,29 @@ function formatCurrency(amount: number) {
 const CHART_COLORS = ["hsl(214,89%,52%)", "hsl(142,71%,45%)", "hsl(38,92%,50%)", "hsl(280,65%,55%)", "hsl(0,84%,55%)"];
 
 export default function Reports() {
+  const { toast } = useToast();
+  const importRef = useRef<HTMLInputElement>(null);
+  const [importing, setImporting] = useState(false);
+
   const groups = getChitGroups();
   const members = getMembers();
   const contributions = getContributions();
   const auctions = getAuctions();
+
+  const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setImporting(true);
+    const result = await importDataFromJSON(file);
+    setImporting(false);
+    if (result.success) {
+      toast({ title: "Data restored successfully", description: result.message });
+      setTimeout(() => window.location.reload(), 1000);
+    } else {
+      toast({ title: "Import failed", description: result.message, variant: "destructive" });
+    }
+    if (importRef.current) importRef.current.value = "";
+  };
 
   const groupStats = useMemo(() => {
     return groups.map(group => {
@@ -92,10 +117,111 @@ export default function Reports() {
 
   return (
     <div className="p-6 space-y-6 h-full overflow-auto">
-      <div>
-        <h1 className="text-2xl font-bold text-foreground">Reports</h1>
-        <p className="text-muted-foreground text-sm mt-1">Financial overview and analytics</p>
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">Reports</h1>
+          <p className="text-muted-foreground text-sm mt-1">Financial overview and analytics</p>
+        </div>
       </div>
+
+      {/* Export & Backup */}
+      <Card className="border-card-border shadow-sm">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-sm font-semibold flex items-center gap-2">
+            <Download className="w-4 h-4 text-primary" />
+            Export & Backup
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <Button
+              variant="outline"
+              size="sm"
+              className="flex flex-col h-auto py-3 gap-1.5"
+              onClick={exportContributionsCSV}
+              data-testid="btn-export-contributions"
+            >
+              <FileSpreadsheet className="w-4 h-4 text-green-600 dark:text-green-400" />
+              <span className="text-xs">Contributions</span>
+              <span className="text-[10px] text-muted-foreground">CSV</span>
+            </Button>
+
+            <Button
+              variant="outline"
+              size="sm"
+              className="flex flex-col h-auto py-3 gap-1.5"
+              onClick={exportMembersCSV}
+              data-testid="btn-export-members"
+            >
+              <FileSpreadsheet className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+              <span className="text-xs">Members</span>
+              <span className="text-[10px] text-muted-foreground">CSV</span>
+            </Button>
+
+            <Button
+              variant="outline"
+              size="sm"
+              className="flex flex-col h-auto py-3 gap-1.5"
+              onClick={exportGroupsCSV}
+              data-testid="btn-export-groups"
+            >
+              <FileSpreadsheet className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+              <span className="text-xs">Chit Groups</span>
+              <span className="text-[10px] text-muted-foreground">CSV</span>
+            </Button>
+
+            <Button
+              variant="outline"
+              size="sm"
+              className="flex flex-col h-auto py-3 gap-1.5"
+              onClick={exportAuctionsCSV}
+              data-testid="btn-export-auctions"
+            >
+              <FileSpreadsheet className="w-4 h-4 text-orange-600 dark:text-orange-400" />
+              <span className="text-xs">Auctions</span>
+              <span className="text-[10px] text-muted-foreground">CSV</span>
+            </Button>
+
+            <Button
+              variant="outline"
+              size="sm"
+              className="flex flex-col h-auto py-3 gap-1.5"
+              onClick={exportAllDataJSON}
+              data-testid="btn-export-backup"
+            >
+              <Database className="w-4 h-4 text-primary" />
+              <span className="text-xs">Full Backup</span>
+              <span className="text-[10px] text-muted-foreground">JSON</span>
+            </Button>
+
+            <Button
+              variant="outline"
+              size="sm"
+              className="flex flex-col h-auto py-3 gap-1.5"
+              onClick={() => importRef.current?.click()}
+              disabled={importing}
+              data-testid="btn-import-backup"
+            >
+              <Upload className="w-4 h-4 text-muted-foreground" />
+              <span className="text-xs">{importing ? "Restoring…" : "Restore"}</span>
+              <span className="text-[10px] text-muted-foreground">JSON</span>
+            </Button>
+          </div>
+
+          <p className="text-[11px] text-muted-foreground mt-3">
+            CSV files open in Excel, Google Sheets, or any spreadsheet app. Use Full Backup to save all data and Restore to load it back.
+          </p>
+
+          <input
+            ref={importRef}
+            type="file"
+            accept=".json"
+            className="hidden"
+            onChange={handleImport}
+            data-testid="input-import-file"
+          />
+        </CardContent>
+      </Card>
 
       {/* Summary Row */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
