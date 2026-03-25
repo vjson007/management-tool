@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "2BXROe-3Hw-wGPg_br36R"
+uri = "file://chitfund-manager.tar.gz"
+type = "unspecified"
+title = "ChitFund Manager - Project Files"
