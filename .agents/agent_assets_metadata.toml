@@ -12,3 +12,9 @@ id = "dSt9KydSwM6FU4bE6tDvy"
 uri = "file://chitfund-manager.zip"
 type = "unspecified"
 title = "ChitFund Manager – Project ZIP"
+
+[[outputs]]
+id = "4T2enjFGLVHXS3JicGWwt"
+uri = "file://README.md"
+type = "text"
+title = "ChitFund Manager – README"
