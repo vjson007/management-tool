@@ -11,6 +11,7 @@ import Members from "@/pages/members";
 import Contributions from "@/pages/contributions";
 import Auctions from "@/pages/auctions";
 import Reports from "@/pages/reports";
+import DataManagement from "@/pages/data-management";
 import Login from "@/pages/login";
 import Setup from "@/pages/setup";
 import { AppSidebar } from "@/components/app-sidebar";
@@ -27,6 +28,7 @@ function Router() {
       <Route path="/contributions" component={Contributions} />
       <Route path="/auctions" component={Auctions} />
       <Route path="/reports" component={Reports} />
+      <Route path="/data" component={DataManagement} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -22,6 +22,7 @@ import {
   LogOut,
   User,
   Settings,
+  Database,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { logout, getCurrentUser } from "@/lib/auth";
@@ -51,6 +52,7 @@ const navItems = [
   { title: "Contributions", url: "/contributions", icon: CreditCard },
   { title: "Auctions", url: "/auctions", icon: Gavel },
   { title: "Reports", url: "/reports", icon: TrendingUp },
+  { title: "Data", url: "/data", icon: Database },
 ];
 
 const changePwSchema = z.object({
