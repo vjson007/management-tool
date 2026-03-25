@@ -113,14 +113,31 @@ Once installed, it works fully offline.
 
 ```
 chitfund-manager/
-├── client/                  # React frontend
+├── client/
 │   └── src/
-│       ├── pages/           # Dashboard, Members, Contributions, etc.
-│       ├── components/      # Sidebar, UI components
-│       └── lib/             # store.ts (localStorage), auth.ts, export.ts
-├── server/                  # Express backend (serves app shell)
-├── shared/                  # Shared TypeScript types and schemas
-├── public/                  # manifest.json, sw.js (service worker)
+│       ├── pages/
+│       │   ├── dashboard.tsx
+│       │   ├── chit-groups.tsx
+│       │   ├── members.tsx
+│       │   ├── contributions.tsx
+│       │   ├── auctions.tsx
+│       │   ├── reports.tsx
+│       │   ├── data-management.tsx
+│       │   ├── login.tsx
+│       │   └── setup.tsx
+│       ├── components/
+│       │   └── app-sidebar.tsx
+│       └── lib/
+│           ├── store.ts        # All localStorage read/write functions
+│           ├── auth.ts         # Login, logout, password hashing
+│           └── export.ts       # CSV and JSON export/import
+├── server/                     # Express backend (serves the app only)
+├── shared/
+│   └── schema.ts               # TypeScript types and Zod schemas
+├── public/
+│   ├── manifest.json           # PWA manifest
+│   ├── sw.js                   # Service worker (offline support)
+│   └── favicon.png
 └── package.json
 ```
 
